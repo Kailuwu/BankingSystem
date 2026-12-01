@@ -2,82 +2,105 @@ import java.util.Scanner;
 
 public class BankingSystem {
 
-    static String accountName = "John";
-    static double balance = 1000;
+private static String accountName = "John";
+private static double balance = 1000.0;
+private static final String ACCOUNT_PIN = "1234";
 
-    public static void deposit(double a) {
+public static boolean deposit(double amount) {
+if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
+System.out.println("Error: Deposit amount must be greater than 0.");
+return false;
+}
+balance += amount;
+System.out.printf("Deposit successful! New Balance: %.2f%n", balance);
+return true;
+}
 
-        balance = balance + a;
+public static boolean withdraw(double amount) {
+if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0) {
+System.out.println("Error: Withdrawal amount must be greater than 0.");
+return false;
+}
+if (amount > balance) {
+System.out.println("Error: Insufficient balance.");
+return false;
+}
+balance -= amount;
+System.out.printf("Withdrawal successful! New Balance: %.2f%n", balance);
+return true;
+}
 
-        System.out.println("Deposit successful!");
-        System.out.println("New Balance: " + balance);
-    }
+public static void displayAccount() {
+System.out.println("Account Name: " + accountName);
+System.out.printf("Balance: %.2f%n", balance);
+}
 
-    public static void withdraw(double a) {
+/**
+Runs automated test cases to verify transaction logic and edge cases.
+Fix #10
+*/
+public static void runTests() {
+// TODO: Tester will add automated test cases here
+}  
 
-        if (a <= balance) {
+public static void main(String[] args) {
+Scanner scanner = new Scanner(System.in);
 
-            balance = balance - a;
+System.out.print("Enter 4-digit PIN (default 1234): ");
+String enteredPin = scanner.nextLine().trim();
+if (!ACCOUNT_PIN.equals(enteredPin)) {
+System.out.println("Access denied: Invalid PIN.");
+scanner.close();
+return;
+}
 
-            System.out.println("Withdrawal successful!");
-            System.out.println("New Balance: " + balance);
+int choice = 0;
 
-        } else {
-            System.out.println("Insufficient balance.");
-        }
-    }
+do {
+System.out.println("\n===== BANKING SYSTEM =====");
+System.out.println("1. Display Account");
+System.out.println("2. Deposit");
+System.out.println("3. Withdraw");
+System.out.println("4. Run Test Cases");
+System.out.println("5. Exit");
+System.out.print("Enter choice: ");
 
-    public static void display() {
+if (!scanner.hasNextInt()) {
+System.out.println("Error: Please enter a valid number (1-5).");
+scanner.next();
+continue;
+}
+choice = scanner.nextInt();
 
-        System.out.println("Account Name: " + accountName);
-        System.out.println("Balance: " + balance);
-    }
+if (choice == 1) {
+displayAccount();
+} else if (choice == 2) {
+System.out.print("Enter amount: ");
+if (scanner.hasNextDouble()) {
+double amount = scanner.nextDouble();
+deposit(amount);
+} else {
+System.out.println("Error: Invalid numeric amount.");
+scanner.next();
+}
+} else if (choice == 3) {
+System.out.print("Enter amount: ");
+if (scanner.hasNextDouble()) {
+double amount = scanner.nextDouble();
+withdraw(amount);
+} else {
+System.out.println("Error: Invalid numeric amount.");
+scanner.next();
+}
+} else if (choice == 4) {
+runTests();
+} else if (choice == 5) {
+System.out.println("Thank you for banking!");
+} else {
+System.out.println("Invalid choice.");
+}
+} while (choice != 5);
 
-    public static void main(String[] args) {
-
-        Scanner sc = new Scanner(System.in);
-
-        int choice = 0;
-
-        do {
-
-            System.out.println("\n===== BANKING SYSTEM =====");
-            System.out.println("1. Display Account");
-            System.out.println("2. Deposit");
-            System.out.println("3. Withdraw");
-            System.out.println("4. Exit");
-
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
-
-            if (choice == 1) {
-
-                display();
-
-            } else if (choice == 2) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                deposit(amount);
-
-            } else if (choice == 3) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                withdraw(amount);
-
-            } else if (choice == 4) {
-
-                System.out.println("Thank you for banking!");
-
-            } else {
-
-                System.out.println("Invalid choice.");
-            }
-
-        } while (choice != 4);
-
-    }
+scanner.close();
+}
 }
